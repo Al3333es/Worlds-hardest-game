@@ -21,7 +21,7 @@ player_rect.center = player_pos
 
 # enemy / enemy_stats
 ENEMY_SPEED = 300
-enemy_pos = pygame.Vector2(300, 300)
+enemy_pos = pygame.Vector2(30000, 10000)
 enemy_rect = pygame.Rect(0, 0, 30, 30)
 enemy_rect.center = enemy_pos
 
@@ -70,22 +70,44 @@ while RUNNING:
 
     SCREEN.fill(PURPLE_BG)
 
+    # everything other than border lines
     for row_index, row in enumerate(LEVEL_MAP):
         for col_index, tile in enumerate(row):
             x = col_index * TILE_SIZE
             y = row_index * TILE_SIZE
 
             if tile == 1:
-                # Zeď (černá)
+                # white / purple
                 color = "white" if ((row_index + col_index) % 2) == 0 else (230, 230, 255)
                 pygame.draw.rect(SCREEN, color, (x, y, TILE_SIZE, TILE_SIZE))
             elif tile == 2:
-                # Startovní zóna (světle zelená)
+                # start zone
                 pygame.draw.rect(SCREEN, (150, 255, 150), (x, y, TILE_SIZE, TILE_SIZE))
             elif tile == 3:
-                # Cílová zóna (světle zelená) - přidal jsem i cíl!
+                # finish zone
                 pygame.draw.rect(SCREEN, (150, 255, 150), (x, y, TILE_SIZE, TILE_SIZE))
-            
+
+    # border lines
+    for row_index, row in enumerate(LEVEL_MAP):
+        for col_index, tile in enumerate(row):
+            x = col_index * TILE_SIZE
+            y = row_index * TILE_SIZE
+            if tile == 0:
+                if 0 < row_index < len(LEVEL_MAP) - 1 and 0 < col_index < len(LEVEL_MAP[row_index]) - 1:
+
+                    if LEVEL_MAP[row_index - 1][col_index] != 0:
+                        pygame.draw.line(SCREEN, "black", (x, y), (x + TILE_SIZE, y), 3)
+
+                    if LEVEL_MAP[row_index + 1][col_index] != 0:
+                        pygame.draw.line(SCREEN, "black", (x, y + TILE_SIZE), (x + TILE_SIZE, y + TILE_SIZE), 3)
+
+                    if LEVEL_MAP[row_index][col_index - 1] != 0:
+                        pygame.draw.line(SCREEN, "black", (x, y), (x, y + TILE_SIZE), 3)
+
+                    if LEVEL_MAP[row_index][col_index + 1] != 0:
+                        pygame.draw.line(SCREEN, "black", (x + TILE_SIZE, y), (x + TILE_SIZE, y + TILE_SIZE), 3)
+                    
+
 
     pygame.draw.rect(SCREEN, "red", player_rect)
     pygame.draw.rect(SCREEN, "black", player_rect, 4)
