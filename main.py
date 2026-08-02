@@ -16,14 +16,37 @@ PURPLE_BG = (180, 181, 254)
 
 # player
 player_pos = pygame.Vector2(START)
-player_rect = pygame.Rect(player_pos.x, player_pos.y, 24, 24)
+player_rect = pygame.Rect(player_pos.x, player_pos.y, 27, 27)
 player_rect.center = player_pos
 
-# enemy / enemy_stats
-ENEMY_SPEED = 300
-enemy_pos = pygame.Vector2(30000, 10000)
-enemy_rect = pygame.Rect(0, 0, 30, 30)
-enemy_rect.center = enemy_pos
+# enemy
+ENEMY_SPEED = 270
+enemies = [
+    {
+        "pos": pygame.Vector2(250, 340),
+        "speed": pygame.Vector2(ENEMY_SPEED, 0),
+        "rect": pygame.Rect(0, 0, 24, 24),
+        "moved": 380
+    },
+    {
+        "pos": pygame.Vector2(250, 260),
+        "speed": pygame.Vector2(ENEMY_SPEED, 0),
+        "rect": pygame.Rect(0, 0, 24, 24),
+        "moved": 380
+    },
+    {
+        "pos": pygame.Vector2(630, 300),
+        "speed": pygame.Vector2(-ENEMY_SPEED, 0),
+        "rect": pygame.Rect(0, 0, 24, 24),
+        "moved": 380
+    },
+    {
+        "pos": pygame.Vector2(630, 220),
+        "speed": pygame.Vector2(-ENEMY_SPEED, 0),
+        "rect": pygame.Rect(0, 0, 24, 24),
+        "moved": 380
+    }
+]
 
 # LEVEL map
 LEVEL_MAP = [
@@ -49,24 +72,61 @@ while RUNNING:
         if event.type == pygame.QUIT:
             RUNNING = False
 
-    # movement
     keys = pygame.key.get_pressed()
-    if keys[pygame.K_w]:
-        player_pos.y -= 200 * DT
-    if keys[pygame.K_s]:
-        player_pos.y += 200 * DT
+
+    # movement x
+    MOVE_X = 0
+
     if keys[pygame.K_a]:
-        player_pos.x -= 200 * DT
+        MOVE_X -= 130 * DT
     if keys[pygame.K_d]:
-        player_pos.x += 200 * DT
+        MOVE_X += 130 * DT
 
+    player_pos.x += MOVE_X
     player_rect.center = player_pos
-    enemy_rect.center = enemy_pos
 
-    # collision
-    if player_rect.colliderect(enemy_rect):
-        player_pos = pygame.Vector2(SCREEN.get_width() / 2,
-                                    SCREEN.get_height() / 2)
+    for row_index, row in enumerate(LEVEL_MAP):
+        for col_index, tile in enumerate(row):
+            if tile == 0:
+                wall = pygame.Rect(col_index * TILE_SIZE, row_index * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+                if player_rect.colliderect(wall):
+                    player_pos.x -= MOVE_X
+                    player_rect.center = player_pos
+
+    # movement y
+    MOVE_Y = 0
+
+    if keys[pygame.K_w]:
+        MOVE_Y -= 130 * DT
+    if keys[pygame.K_s]:
+        MOVE_Y += 130 * DT
+
+    player_pos.y += MOVE_Y
+    player_rect.center = player_pos
+
+    for row_index, row in enumerate(LEVEL_MAP):
+        for col_index, tile in enumerate(row):
+            if tile == 0:
+                wall = pygame.Rect(col_index * TILE_SIZE, row_index * TILE_SIZE, TILE_SIZE, TILE_SIZE)
+                if player_rect.colliderect(wall):
+                    player_pos.y -= MOVE_Y
+                    player_rect.center = player_pos
+
+    # enemy movement
+    for enemy in enemies:
+        step = ENEMY_SPEED * DT
+        enemy["pos"] += enemy["speed"] * DT
+        enemy["moved"] -= step
+
+        if enemy["moved"] <= 0:
+            enemy["speed"] *= -1
+            enemy["moved"] = 380
+
+        enemy["rect"].center = enemy["pos"]
+
+        if player_rect.colliderect(enemy["rect"]):
+            player_pos = pygame.Vector2(START)
+            player_rect.center = player_pos
 
     SCREEN.fill(PURPLE_BG)
 
@@ -96,21 +156,23 @@ while RUNNING:
                 if 0 < row_index < len(LEVEL_MAP) - 1 and 0 < col_index < len(LEVEL_MAP[row_index]) - 1:
 
                     if LEVEL_MAP[row_index - 1][col_index] != 0:
-                        pygame.draw.line(SCREEN, "black", (x, y), (x + TILE_SIZE, y), 3)
+                        pygame.draw.line(SCREEN, "black", (x, y), (x + TILE_SIZE, y), 5)
 
                     if LEVEL_MAP[row_index + 1][col_index] != 0:
-                        pygame.draw.line(SCREEN, "black", (x, y + TILE_SIZE), (x + TILE_SIZE, y + TILE_SIZE), 3)
+                        pygame.draw.line(SCREEN, "black", (x, y + TILE_SIZE), (x + TILE_SIZE, y + TILE_SIZE), 5)
 
                     if LEVEL_MAP[row_index][col_index - 1] != 0:
-                        pygame.draw.line(SCREEN, "black", (x, y), (x, y + TILE_SIZE), 3)
+                        pygame.draw.line(SCREEN, "black", (x, y), (x, y + TILE_SIZE), 5)
 
                     if LEVEL_MAP[row_index][col_index + 1] != 0:
-                        pygame.draw.line(SCREEN, "black", (x + TILE_SIZE, y), (x + TILE_SIZE, y + TILE_SIZE), 3)
-                    
-
+                        pygame.draw.line(SCREEN, "black", (x + TILE_SIZE, y), (x + TILE_SIZE, y + TILE_SIZE), 5)
 
     pygame.draw.rect(SCREEN, "red", player_rect)
-    pygame.draw.rect(SCREEN, "black", player_rect, 4)
+    pygame.draw.rect(SCREEN, "black", player_rect, 5)
+
+    for enemy in enemies:
+        pygame.draw.circle(SCREEN, "blue", enemy["rect"].center, 10)
+        pygame.draw.circle(SCREEN, "black", enemy["rect"].center, 10, 3)
 
     # pygame.draw.circle(SCREEN, "blue", (300, 300), 15)
     pygame.display.flip()
