@@ -4,6 +4,7 @@ import pygame
 pygame.init()
 clock = pygame.time.Clock()
 RUNNING = True
+MENU = True
 SCREEN_HEIGHT = 560
 SCREEN_WIDTH = 880
 DT = 0
@@ -18,6 +19,14 @@ PURPLE_BG = (180, 181, 254)
 player_pos = pygame.Vector2(START)
 player_rect = pygame.Rect(player_pos.x, player_pos.y, 27, 27)
 player_rect.center = player_pos
+
+# text
+basic_font = pygame.font.Font("PixeloidSans.ttf", 12)
+bolt_font = pygame.font.Font("PixeloidSans.ttf", 24)
+
+# menu / text
+text = bolt_font.render("U READY?", True, (255, 255, 255))
+menu_button = text.get_rect(topleft=(100, 100))
 
 # enemy
 ENEMY_SPEED = 270
@@ -65,6 +74,21 @@ LEVEL_MAP = [
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
     [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
 ]
+
+while MENU:
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            MENU = False
+            RUNNING = False
+        if event.type == pygame.MOUSEBUTTONDOWN:
+            if event.button == 1:
+                if menu_button.collidepoint(event.pos):
+                    MENU = False
+
+    SCREEN.fill((0, 0, 0))
+    SCREEN.blit(text, (100, 100))
+    pygame.display.flip()
+    clock.tick(60)
 
 # gameloop
 while RUNNING:
